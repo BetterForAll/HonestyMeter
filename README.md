@@ -48,6 +48,34 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 2. Wait for the server to respond (may take 30-180 seconds) and see your report.
 
+## Daily limits
+
+The server checks these before it pays for anything. Each one is an environment variable; without it, the default applies.
+`0` closes completely. The day starts at midnight UTC.
+
+| Variable | Default | What it limits |
+|---|---|---|
+| `REPORTS_PER_PERSON_PER_DAY` | 20 | New reports of one signed-in person, or of everybody who is not signed in on one connection |
+| `REPORTS_PER_CONNECTION_PER_DAY` | 40 | New reports from one internet connection |
+| `REPORTS_TOTAL_PER_DAY` | 300 | New reports of everybody together |
+| `REPORT_MAX_CHARACTERS` | 100000 | Length of a text, or of the article behind a link |
+| `REPORT_SIGN_IN_REQUIRED` | `false` | `true` refuses new reports without sign-in (today the pages of people offer them) |
+| `FEEDBACK_PER_CONNECTION_PER_DAY` | 20 | Feedback messages from one internet connection |
+| `FEEDBACK_MAX_CHARACTERS` | 5000 | Length of a feedback message |
+
+- A failed report is given back to the person and the connection, at most as many times a day as their limit. It stays in the count for everybody.
+- A link that already has a report opens that report and is not counted.
+- The counts are in the MongoDB collection `daily_limit`. The site creates it, and the index that deletes old counts. If it cannot be reached, no report is started.
+- A connection is recognised by the header `x-vercel-forwarded-for`, which Vercel writes itself. On another host, change `getConnection` in `server/services/visitor_service.js`; until then all visitors there share one count.
+
+## Tests
+
+They need Node.js 22.18 or newer and an empty MongoDB on your own machine. Nothing outside it is called.
+
+```bash
+TEST_MONGODB_URI=mongodb://127.0.0.1:27017 npm test
+```
+
 ## Contributing
 
 If you would like to contribute to the development of the HonestyMeter framework,

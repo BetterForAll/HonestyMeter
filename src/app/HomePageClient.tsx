@@ -115,6 +115,7 @@ export default function HomePageClient({
     isUrlProvidedAsInput,
     closeReport,
     isLoading: isGeneratingReport, // Rename to avoid conflict with page loading
+    reportError,
   } = useHomePageContext();
 
   const [isTopArticleInputShown, setIsTopArticleInputShown] = useState(false);
@@ -283,6 +284,7 @@ export default function HomePageClient({
                     isPublished={isReportForPublishing}
                     setIsPublished={setIsReportForPublishing}
                     isPublishEnabled={isUrlProvidedAsInput}
+                    error={reportError}
                   />
                 </div>
               ) : (
