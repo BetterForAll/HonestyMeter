@@ -62,6 +62,7 @@ export default function PersonPageClient({
     isUrlProvidedAsInput,
     isReportForPublishing,
     setIsReportForPublishing,
+    reportError,
   } = useHomePageContext();
   const [isArticleInputShown, setIsArticleInputShown] = useState(false);
   const isReportListEmpty = reports.length === 0;
@@ -134,6 +135,7 @@ export default function PersonPageClient({
                 isUrlProvidedAsInput={isUrlProvidedAsInput}
                 isPublished={isReportForPublishing}
                 setIsPublished={setIsReportForPublishing}
+                error={reportError}
               />
             </div>
           </CollapsibleContent>
@@ -196,6 +198,7 @@ export default function PersonPageClient({
                       isUrlProvidedAsInput={isUrlProvidedAsInput}
                       isPublished={isReportForPublishing}
                       setIsPublished={setIsReportForPublishing}
+                      error={reportError}
                     />
                   </div>
                 </CollapsibleContent>

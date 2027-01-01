@@ -9,6 +9,8 @@ const nextConfig = {
   },
   env: {
     customKey: 'my-value',
+    // Tells the limits that the host writes the visitor's address itself (visitor_service.js)
+    BUILT_ON_VERCEL: process.env.VERCEL || process.env.NOW_BUILDER || '',
   },
   images: {
     domains: ['random.imagecdn.app', 'picsum.photos', 'images.unsplash.com'],

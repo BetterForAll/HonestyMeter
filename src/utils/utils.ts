@@ -1,5 +1,5 @@
 import { EMPTY_STRING, SPACE } from '@/constants/constants';
-import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
 export function isServer() {
   return typeof window === 'undefined';
@@ -187,4 +187,21 @@ export function getQueryStringByAsPath(asPath: string) {
   } else {
     return EMPTY_STRING;
   }
+}
+
+/** The server's sentence for a refused request, with the time it works again in the visitor's own time. */
+export function getRefusalText(
+  { error, retryAt }: { error?: string; retryAt?: string } = {},
+  fallback: string
+) {
+  if (!error) return fallback;
+  if (!retryAt) return error;
+
+  const time = new Date(retryAt).toLocaleString("en-US", {
+    weekday: "long",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+  return `${error} It works again from ${time} (your local time).`;
 }
