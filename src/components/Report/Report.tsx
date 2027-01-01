@@ -4,6 +4,7 @@ import Charts from './Charts/Charts';
 import ManipulationList from './ManipulationList/ManipulationList';
 import { getFormattedReportData } from './reportUtils';
 import { EMPTY_STRING } from '@/constants/constants';
+import { getRefusalText } from '@/utils/utils';
 import Warning from './Warning';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
@@ -18,13 +19,17 @@ import {
 import { CheckCircle, X } from 'lucide-react';
 import { Report as ReportType } from '@/types/report';
 
+const FEEDBACK_ERROR = 'Something went wrong, please try again later';
+
 async function submitFeedback(feedback: string, report: ReportType) {
   const result = await fetch('/api/feedback', {
     method: 'POST',
     body: JSON.stringify({ feedback, reportId: report._id })
   });
 
-  const parsedRes = await result.json();
+  const parsedRes = await result.json().catch(() => ({}));
+
+  return result.ok ? EMPTY_STRING : getRefusalText(parsedRes, FEEDBACK_ERROR);
 }
 
 interface FormDialogProps {
@@ -44,13 +49,19 @@ function FormDialog({ isDialogOpen, onClose, report }: FormDialogProps) {
   const handleSubmit = async (e: React.MouseEvent) => {
     onClose(e);
     try {
-      await submitFeedback(feedback, report);
+      const error = await submitFeedback(feedback, report);
+
+      if (error) {
+        alert(error);
+        return;
+      }
+
       setShowSuccess(true);
       setFeedback(EMPTY_STRING);
       setTimeout(() => setShowSuccess(false), 6000);
     } catch (err) {
       console.log(err);
-      alert('Something went wrong, please try again later');
+      alert(FEEDBACK_ERROR);
     }
   };
 

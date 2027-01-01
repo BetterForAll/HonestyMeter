@@ -20,6 +20,7 @@ interface ArticleInputProps {
   isPublished: boolean;
   setIsPublished: (isPublished: boolean) => void;
   isPublishEnabled?: boolean;
+  error?: string;
 }
 
 export default function ArticleInput({
@@ -30,6 +31,7 @@ export default function ArticleInput({
   isPublished,
   setIsPublished,
   isPublishEnabled,
+  error,
 }: ArticleInputProps) {
   const handlePublishedChange = (event: ChangeEvent<HTMLInputElement>) => {
     setIsPublished(event.target.checked);
@@ -74,6 +76,12 @@ export default function ArticleInput({
         <div className="h-4 sm:h-10" />
       )}
       
+      {error && (
+        <p role="alert" className="w-full mb-3 text-sm text-red-700 text-center">
+          {error}
+        </p>
+      )}
+
       <Button
         onClick={onGetReport}
         size="lg"
