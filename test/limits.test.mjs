@@ -154,6 +154,9 @@ test("too long or empty: refused before anything is paid, and not counted", asyn
   for (const body of [{ text: " " }, { text: ["a"] }, { text: 5 }, {}, "null", "not json"]) {
     assert.equal((await ask(body)).status, 400);
   }
+  process.env.REPORT_MAX_CHARACTERS = "5000";
+  assert.equal((await ask({ text: `https://news.example/?a=${"a".repeat(2000)}` })).status, 422);
+  process.env.REPORT_MAX_CHARACTERS = "1000";
   assert.deepEqual(calls, { ai: 0, moderation: 0, news: 0 });
   assert.equal(await db.collection("daily_limit").countDocuments(), 0);
   assert.equal((await ask({ text: "a".repeat(1000) })).status, 200);
@@ -191,6 +194,14 @@ test("a failed report does not eat the day, but is no way around the limits", as
   assert.equal(calls.ai, 8);
 });
 
+test("changing a key during the day does not start the count for everybody again", async () => {
+  for (let i = 1; i <= 8; i++) await ask(ARTICLE, { address: address(i) });
+  process.env.OPENAI_API_KEY = "changed";
+  assert.equal((await ask(ARTICLE, { address: address(9) })).status, 429);
+  process.env.OPENAI_API_KEY = "invented";
+  assert.equal(calls.ai, 8);
+});
+
 test("zero closes, nonsense falls back to the default", async () => {
   process.env.REPORTS_TOTAL_PER_DAY = "0";
   assert.equal((await ask()).status, 429);
@@ -201,10 +212,19 @@ test("zero closes, nonsense falls back to the default", async () => {
   assert.equal(countOf(answers, 200), 20);
 });
 
-test("sign-in keys not reachable: the visitor counts as not signed in", async () => {
+test("sign-in keys not reachable: the visitor counts as not signed in", async (context) => {
   outside.areClerkKeysReachable = false;
   const fresh = await import("../server/services/visitor_service.js?fresh");
-  assert.equal(await fresh.getUserId(request(ARTICLE, { token: signInAs("user_a") })), null);
+  const visitor = () => fresh.getUserId(request(ARTICLE, { token: signInAs("user_a") }));
+  assert.equal(await visitor(), null);
+
+  outside.areClerkKeysReachable = true;
+  assert.equal(await visitor(), "user_a");
+
+  // Keys that were loaded once still serve when they grow old during an outage
+  outside.areClerkKeysReachable = false;
+  context.mock.timers.enable({ apis: ["Date"], now: Date.now() + 11 * 60 * 1000 });
+  assert.equal(await visitor(), "user_a");
 });
 
 test("connections: only the host's header counts, one household is one", () => {

@@ -38,6 +38,11 @@ export async function POST(request: Request) {
     );
   }
 
+  // Too long to be handled as a link, and nothing the AI could read as an article
+  if (text.length > URL_MAX_CHARACTERS && /^https?:\/\/\S+$/i.test(text.trim())) {
+    return refuse(LIMIT_MESSAGE.linkUnreadable, STATUS_CODE.UNREADABLE);
+  }
+
   const isUrl = text.length <= URL_MAX_CHARACTERS && checkIsUrl(text);
   let db: any;
   let permission: any;

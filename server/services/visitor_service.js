@@ -41,18 +41,27 @@ async function getClerkKeys() {
     return cachedKeys.pems;
   }
 
+  try {
+    cachedKeys = { pems: await fetchClerkKeys(), loadedAt: Date.now() };
+  } catch (error) {
+    // Older keys still prove a sign-in while Clerk cannot be reached
+    if (!cachedKeys) throw error;
+  }
+
+  return cachedKeys.pems;
+}
+
+async function fetchClerkKeys() {
   const encodedHost = (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || "").split("_")[2] || "";
   const host = Buffer.from(encodedHost, "base64").toString().replace(/\$$/, "");
   const response = await fetch(`https://${host}/.well-known/jwks.json`, {
     signal: AbortSignal.timeout(KEYS_TIMEOUT_MS),
   });
   const { keys } = await response.json();
-  const pems = keys.map((key) =>
+
+  return keys.map((key) =>
     createPublicKey({ key, format: "jwk" }).export({ type: "spki", format: "pem" })
   );
-  cachedKeys = { pems, loadedAt: Date.now() };
-
-  return pems;
 }
 
 /**

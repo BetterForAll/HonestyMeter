@@ -107,6 +107,9 @@ async function refund(collection, taken) {
 
 /** No address or account id is stored, only a keyed fingerprint that changes every day. */
 function getCountId(name, who, today) {
+  // Names nobody, and must not start again when a key is changed during the day
+  if (name === "total") return `total:${today}`;
+
   const secret = `${process.env.OPENAI_API_KEY}|${process.env.MONGODB_URI}`;
   const fingerprint = createHmac("sha256", secret).update(`${today}|${name}|${who}`).digest("hex");
 
